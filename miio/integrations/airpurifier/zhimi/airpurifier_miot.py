@@ -234,6 +234,33 @@ _MAPPING_ZA1 = {
 }
 
 
+# https://home.miot-spec.com/spec/xiaomi.airp.cpa5
+_MAPPING_CPA5 = {
+    # Air Purifier (siid=2)
+    "power": {"siid": 2, "piid": 1},
+    "fault": {"siid": 2, "piid": 2},
+    "mode": {"siid": 2, "piid": 3},
+    # Environment (siid=3) - no temperature/humidity sensor on this model
+    "aqi": {"siid": 3, "piid": 4},
+    # Filter (siid=4)
+    "filter_life_remaining": {"siid": 4, "piid": 1},
+    "filter_hours_used": {"siid": 4, "piid": 3},
+    "filter_left_time": {"siid": 4, "piid": 4},
+    # Screen (siid=6)
+    "led_brightness": {"siid": 6, "piid": 2},
+    # Alarm (siid=7)
+    "buzzer": {"siid": 7, "piid": 1},
+    # Physical Control Locked (siid=8)
+    "child_lock": {"siid": 8, "piid": 1},
+    # Favorite level, lives under the "air-purifier-favorite" service (siid=9)
+    "favorite_level": {"siid": 9, "piid": 1},
+    # custom-service (siid=10)
+    "motor_speed": {"siid": 10, "piid": 1},
+    # AQI realtime refresh heartbeat (siid=11)
+    "aqi_realtime_update_duration": {"siid": 11, "piid": 1},
+}
+
+
 _MAPPINGS = {
     "zhimi.airpurifier.ma4": _MAPPING,  # airpurifier 3
     "zhimi.airpurifier.mb3": _MAPPING,  # airpurifier 3h
@@ -247,6 +274,7 @@ _MAPPINGS = {
     "zhimi.airp.vb4": _MAPPING_VB4,  # airpurifier 4 pro
     "zhimi.airpurifier.rma1": _MAPPING_RMA1,  # airpurifier 4 lite
     "zhimi.airp.rmb1": _MAPPING_RMB1,  # airpurifier 4 lite
+    "xiaomi.airp.cpa5": _MAPPING_CPA5,  # Smart Pet Care Air Purifier
     "zhimi.airpurifier.za1": _MAPPING_ZA1,  # smartmi air purifier
 }
 
@@ -408,6 +436,7 @@ class AirPurifierMiotStatus(DeviceStatus):
                 "zhimi.airp.mb5",
                 "zhimi.airp.vb4",
                 "zhimi.airp.rmb1",
+                "xiaomi.airp.cpa5",
             ):
                 value = 2 - value
             try:
@@ -691,8 +720,14 @@ class AirPurifierMiot(MiotDevice):
         value = brightness.value
         if (
             self.model
-            in ("zhimi.airp.va2", "zhimi.airp.mb5", "zhimi.airp.vb4", "zhimi.airp.rmb1")
-            and value
+            in (
+                "zhimi.airp.va2",
+                "zhimi.airp.mb5",
+                "zhimi.airp.vb4",
+                "zhimi.airp.rmb1",
+                "xiaomi.airp.cpa5",
+            )
+            and value is not None
         ):
             value = 2 - value
         return self.set_property("led_brightness", value)
